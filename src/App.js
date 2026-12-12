@@ -2,19 +2,78 @@ import "./styles.css";
 //First run the terminal command of 'npm install' to install the necessary NPM's and then inside the terminal bash
 //run the 'npm start' command and it will display across the port of 'http://localhost:3000' this ReactAppProject 
 //using Github'Codespaces while updating this index/app/html/styles codebase
-import React, { useState, useEffect, Fragment, useMemo } from "react";
+import React, { useState, useEffect, useRef, Fragment, useMemo } from "react";
 //React's internal engine creates the function mechanism when useState() runs.
 
 import Text from "react-text";
 import { DictionaryProvider as BaseProvider } from "@codedazur/react-dictionary";
+import { findMentionedPresidents, getRssSummary } from "./presidentMatcher";
 
 const mentionsXi = (item) => /\bxi\b/i.test(`${item.title} ${item.description || ""}`);
-const getRssSummary = (description = "") =>
-  String(description)
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+
+const US_STATES = [
+  "Alabama",
+  "Alaska",
+  "Arizona",
+  "Arkansas",
+  "California",
+  "Colorado",
+  "Connecticut",
+  "Delaware",
+  "Florida",
+  "Georgia",
+  "Hawaii",
+  "Idaho",
+  "Illinois",
+  "Indiana",
+  "Iowa",
+  "Kansas",
+  "Kentucky",
+  "Louisiana",
+  "Maine",
+  "Maryland",
+  "Massachusetts",
+  "Michigan",
+  "Minnesota",
+  "Mississippi",
+  "Missouri",
+  "Montana",
+  "Nebraska",
+  "Nevada",
+  "New Hampshire",
+  "New Jersey",
+  "New Mexico",
+  "New York",
+  "North Carolina",
+  "North Dakota",
+  "Ohio",
+  "Oklahoma",
+  "Oregon",
+  "Pennsylvania",
+  "Rhode Island",
+  "South Carolina",
+  "South Dakota",
+  "Tennessee",
+  "Texas",
+  "Utah",
+  "Vermont",
+  "Virginia",
+  "Washington",
+  "West Virginia",
+  "Wisconsin",
+  "Wyoming",
+];
+
+const findUsStates = (items) =>
+  US_STATES.filter((state) => {
+    const statePattern = new RegExp(
+      `\\b${state.replace(/ /g, "\\s+")}\\b`,
+      "i"
+    );
+    return items.some((item) =>
+      statePattern.test(`${item.title} ${getRssSummary(item.description || "")}`)
+    );
+  });
 
 function App() {
   // React state to store JSON data
@@ -43,6 +102,22 @@ function App() {
         .join("|"),
     [rssItems]
   );
+  const rssUsStates = useMemo(
+    () => findUsStates(rssItems.slice(0, 8)),
+    [rssItems]
+  );
+  const rssPresidents = useMemo(
+    () => findMentionedPresidents(rssItems.slice(0, 8)),
+    [rssItems]
+  );
+  const rssPresidentsLabel = rssPresidents
+    .map(({ country, names }) => `${country}: ${names.join(", ")}`)
+    .join("; ");
+  const rssTickerTrackRef = useRef(null);
+  const emojiHeavenTickerTrackRef = useRef(null);
+  const presidentTickerTrackRef = useRef(null);
+  const [emojiHeavenTickerDuration, setEmojiHeavenTickerDuration] = useState(90);
+  const [presidentTickerDuration, setPresidentTickerDuration] = useState(90);
   const [repositoryExample, setRepositoryExample] = useState(null);
   const [repositoryExampleError, setRepositoryExampleError] = useState("");
   const [repositoryExampleLoading, setRepositoryExampleLoading] = useState(true);
@@ -50,6 +125,55 @@ function App() {
   const [namespaceExampleError, setNamespaceExampleError] = useState("");
   const [namespaceExampleLoading, setNamespaceExampleLoading] = useState(true);
   // That is where the decleration of variables, for they will be used and have been written in code
+  const emojiHeavenDisplayBlock = repositoryExample
+    ? rssUsStates.length > 0
+      ? {
+          number: 20,
+          source: repositoryExample.file.stateTriggerBlock,
+        }
+      : {
+          number: repositoryExample.file.randomTriggerBlockNumber,
+          source: repositoryExample.file.randomTriggerBlock,
+        }
+    : null;
+
+  useEffect(() => {
+    const rssTrack = rssTickerTrackRef.current;
+    const emojiHeavenTrack = emojiHeavenTickerTrackRef.current;
+    if (!rssTrack || !emojiHeavenTrack) return undefined;
+    const presidentTrack = presidentTickerTrackRef.current;
+
+    const updateTickerSpeed = () => {
+      const rssCycleWidth = rssTrack.scrollWidth / 2;
+      const emojiHeavenCycleWidth = emojiHeavenTrack.scrollWidth / 2;
+      if (rssCycleWidth > 0 && emojiHeavenCycleWidth > 0) {
+        setEmojiHeavenTickerDuration(
+          (90 * emojiHeavenCycleWidth) / rssCycleWidth
+        );
+      }
+      const presidentCycleWidth = presidentTrack?.scrollWidth / 2;
+      if (rssCycleWidth > 0 && presidentCycleWidth > 0) {
+        setPresidentTickerDuration(
+          (90 * presidentCycleWidth) / rssCycleWidth
+        );
+      }
+    };
+
+    updateTickerSpeed();
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(updateTickerSpeed);
+    resizeObserver?.observe(rssTrack);
+    resizeObserver?.observe(emojiHeavenTrack);
+    if (presidentTrack) resizeObserver?.observe(presidentTrack);
+    window.addEventListener("resize", updateTickerSpeed);
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", updateTickerSpeed);
+    };
+  }, [repositoryExample, rssPresidents, rssTickerKey, rssUsStates]);
 	
   useEffect(() => {
     const controller = new AbortController();
@@ -292,9 +416,15 @@ function App() {
           typeof result.file.html_url !== "string" ||
           !Number.isInteger(result.file.size) ||
           !Number.isInteger(result.file.lineCount) ||
-          typeof result.file.preview !== "string"
+          typeof result.file.preview !== "string" ||
+          typeof result.file.stateTriggerBlock !== "string" ||
+          typeof result.file.presidentTriggerBlock !== "string" ||
+          typeof result.file.randomTriggerBlock !== "string" ||
+          !Number.isInteger(result.file.randomTriggerBlockNumber)
         ) {
-          throw new Error("GitHub response did not include the EmojiHeaven.js preview.");
+          throw new Error(
+            "GitHub response did not include the EmojiHeaven.js preview and requested trigger blocks."
+          );
         }
         setRepositoryExample(result);
       } catch (error) {
@@ -576,9 +706,102 @@ function App() {
           </div>
         </div>
       </div>
+      {rssUsStates.length > 0 && repositoryExample ? (
+        <section
+          className="emoji-heaven-state-block"
+          aria-label="EmojiHeaven.js block triggered by CBS state headlines"
+          aria-live="polite"
+        >
+          <h2>EmojiHeaven.js block for CBS state headlines</h2>
+          <p>
+            Detected U.S. {rssUsStates.length === 1 ? "state" : "states"}:{" "}
+            {rssUsStates.join(", ")}
+          </p>
+          <pre>{repositoryExample.file.stateTriggerBlock}</pre>
+        </section>
+      ) : null}
+      {rssPresidents.length > 0 && repositoryExample ? (
+        <section
+          className="emoji-heaven-state-block emoji-heaven-president-block"
+          aria-label="EmojiHeaven.js block triggered by current leaders in CBS headlines"
+          aria-live="polite"
+        >
+          <h2>EmojiHeaven.js block for current leaders in CBS headlines</h2>
+          <p>
+          Detected Presidents, Prime Ministers, and Chancellors by country:{" "}
+          {rssPresidentsLabel}
+          </p>
+          <pre>{repositoryExample.file.presidentTriggerBlock}</pre>
+        </section>
+      ) : null}
+      {repositoryExample ? (
+        <footer
+          className="emoji-heaven-ticker"
+          aria-label="EmojiHeaven.js source ticker"
+        >
+          <div
+            ref={emojiHeavenTickerTrackRef}
+            className="emoji-heaven-ticker-track"
+            style={{ "--ticker-duration": `${emojiHeavenTickerDuration}s` }}
+          >
+            <div className="emoji-heaven-ticker-content">
+              <span>
+                {repositoryExample.file.path} —{" "}
+                {rssUsStates.length > 0
+                  ? `${rssUsStates.join(", ")} — `
+                  : ""}
+                Block {emojiHeavenDisplayBlock.number} —{" "}
+                {emojiHeavenDisplayBlock.source}
+              </span>
+            </div>
+            <div
+              className="emoji-heaven-ticker-content"
+              aria-hidden="true"
+            >
+              <span>
+                {repositoryExample.file.path} —{" "}
+                {rssUsStates.length > 0
+                  ? `${rssUsStates.join(", ")} — `
+                  : ""}
+                Block {emojiHeavenDisplayBlock.number} —{" "}
+                {emojiHeavenDisplayBlock.source}
+              </span>
+            </div>
+          </div>
+        </footer>
+      ) : null}
+      {rssPresidents.length > 0 && repositoryExample ? (
+        <footer
+          className="emoji-heaven-ticker emoji-heaven-president-ticker"
+          aria-label="EmojiHeaven.js current-leader-trigger block ticker"
+        >
+          <div
+            ref={presidentTickerTrackRef}
+            className="emoji-heaven-ticker-track"
+            style={{ "--ticker-duration": `${presidentTickerDuration}s` }}
+          >
+            <div className="emoji-heaven-ticker-content">
+              <span>
+                {repositoryExample.file.path} — {rssPresidentsLabel} —{" "}
+                {repositoryExample.file.presidentTriggerBlock}
+              </span>
+            </div>
+            <div className="emoji-heaven-ticker-content" aria-hidden="true">
+              <span>
+                {repositoryExample.file.path} — {rssPresidentsLabel} —{" "}
+                {repositoryExample.file.presidentTriggerBlock}
+              </span>
+            </div>
+          </div>
+        </footer>
+      ) : null}
       {rssItems.length > 0 ? (
         <footer className="rss-ticker" aria-label="Latest CBS News headlines">
-          <div key={rssTickerKey} className="rss-ticker-track">
+          <div
+            ref={rssTickerTrackRef}
+            key={rssTickerKey}
+            className="rss-ticker-track"
+          >
             <div className="rss-ticker-content">
               {rssItems.slice(0, 8).map((item) => (
                 <Fragment key={item.guid || item.link || item.title}>
