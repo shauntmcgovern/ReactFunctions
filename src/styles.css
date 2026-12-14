@@ -396,6 +396,17 @@ body {
   margin: 6px 0;
   line-height: 1.4;
 }
+.github-file-commit-message {
+  overflow-wrap: anywhere;
+}
+.github-file-change-stats {
+  font-variant-numeric: tabular-nums;
+}
+.github-file-diff {
+  max-height: none;
+  overflow-wrap: normal;
+  white-space: pre;
+}
 /* Reuse the same link color for GitHub file links and the RSS source link. */
 .github-file-example > a,
 .rss-feed-source {

@@ -455,10 +455,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    // This controller belongs only to the namespace preview request.
+    // This controller belongs only to the namespace file and commit request.
     const controller = new AbortController();
 
-    // Fetch the text-file preview from the app's local endpoint, which returns JSON.
+    // Fetch the namespace file metadata and latest commit from the local endpoint.
     const fetchNamespaceExample = async () => {
       try {
         const response = await fetch("/api/github/nineteen-namespace-example", {
@@ -486,16 +486,23 @@ function App() {
           Array.isArray(result.file) ||
           typeof result.file.path !== "string" ||
           typeof result.file.html_url !== "string" ||
-          !Number.isInteger(result.file.size) ||
-          !Number.isInteger(result.file.lineCount) ||
-          typeof result.file.preview !== "string"
+          !result.latestCommit ||
+          typeof result.latestCommit.sha !== "string" ||
+          typeof result.latestCommit.html_url !== "string" ||
+          typeof result.latestCommit.message !== "string" ||
+          typeof result.latestCommit.author !== "string" ||
+          typeof result.latestCommit.date !== "string" ||
+          !result.latestCommit.change ||
+          !Number.isInteger(result.latestCommit.change.additions) ||
+          !Number.isInteger(result.latestCommit.change.deletions) ||
+          typeof result.latestCommit.change.patch !== "string"
         ) {
-          throw new Error("GitHub response did not include the requested text file preview.");
+          throw new Error("GitHub response did not include the file's latest commit.");
         }
-        // Store the verified result; React will render the preview in the next pass.
+        // Store the verified result; React will render the commit in the next pass.
         setNamespaceExample(result);
       } catch (error) {
-        // Abort is normal cleanup; retain other messages so the preview can display an alert.
+        // Abort is normal cleanup; retain other messages so the commit panel can display an alert.
         if (error.name !== "AbortError") {
           setNamespaceExampleError(error.message);
         }
@@ -704,16 +711,16 @@ function App() {
                 </div>
               ) : null}
             </section>
-            {/* This panel independently renders the namespace file request's loading, error, or preview result. */}
+            {/* This panel independently renders the namespace file's latest commit. */}
             <section
               className="github-file-section"
-              aria-label="NineteenNameSpaceNineteen.txt source example"
+              aria-label="Latest commit to NineteenNameSpaceNineteen.txt"
             >
-              <h3>NineteenNameSpaceNineteen.txt from GitHub</h3>
+              <h3>Latest commit to NineteenNameSpaceNineteen.txt</h3>
               {namespaceExampleLoading ? (
-                <p>Loading file preview...</p>
+                <p>Loading latest commit...</p>
               ) : namespaceExampleError ? (
-                <p role="alert">Unable to load the text file: {namespaceExampleError}</p>
+                <p role="alert">Unable to load the latest commit: {namespaceExampleError}</p>
               ) : namespaceExample ? (
                 <div className="github-file-example">
                   <a
@@ -723,10 +730,32 @@ function App() {
                   >
                     {namespaceExample.file.path}
                   </a>
-                  <pre className="github-file-preview">
-                    {namespaceExample.file.preview}
-                    {namespaceExample.file.previewTruncated ? "\n…" : ""}
-                  </pre>
+                  <p className="github-file-commit-message">
+                    <a
+                      href={namespaceExample.latestCommit.html_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      # Commit {namespaceExample.latestCommit.sha.slice(0, 7)}
+                    </a>
+                  </p>
+                  <p>{namespaceExample.latestCommit.message}</p>
+                  <p>
+                    {namespaceExample.latestCommit.author} ·{" "}
+                    <time dateTime={namespaceExample.latestCommit.date}>
+                      {new Date(namespaceExample.latestCommit.date).toLocaleString()}
+                    </time>
+                  </p>
+                  <p className="github-file-change-stats">
+                    +{namespaceExample.latestCommit.change.additions} additions, {namespaceExample.latestCommit.change.deletions} deletions
+                  </p>
+                  {namespaceExample.latestCommit.change.patch ? (
+                    <pre className="github-file-preview github-file-diff">
+                      {namespaceExample.latestCommit.change.patch}
+                    </pre>
+                  ) : (
+                    <p>GitHub did not provide a text patch for this change.</p>
+                  )}
                 </div>
               ) : null}
             </section>
