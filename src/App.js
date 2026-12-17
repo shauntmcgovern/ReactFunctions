@@ -911,19 +911,30 @@ function App() {
           <pre>{repositoryExample.file.stateTriggerBlock}</pre>
         </section>
       ) : null}
+      {/* Render this block only when leader headlines exist and repository data has loaded. */}
       {rssPresidents.length > 0 && repositoryExample ? (
+        // Start the section, apply its CSS classes, provide an accessible label,
+        // and announce changes to assistive technology.
         <section
           className="emoji-heaven-state-block emoji-heaven-president-block"
           aria-label="EmojiHeaven.js block triggered by current leaders in CBS headlines"
           aria-live="polite"
         >
+          {/* Show the heading for the current-leader trigger block. */}
           <h2>EmojiHeaven.js block for current leaders in CBS headlines</h2>
+          {/* Start a paragraph containing the detected leader names. */}
           <p>
+          {/* Explain which types of leaders were detected and by country. */}
           Detected Presidents, Prime Ministers, and Chancellors by country:{" "}
+          {/* Insert the formatted list of detected leaders. */}
           {rssPresidentsLabel}
+          {/* Close the paragraph containing the leader description. */}
           </p>
+          {/* Render the repository's president-trigger block in a preformatted element. */}
           <pre>{repositoryExample.file.presidentTriggerBlock}</pre>
+          {/* Close the section that contains the leader-trigger information. */}
         </section>
+      // Render nothing when there are no leader matches or repository data is unavailable.
       ) : null}
       {/* The ticker is conditional because its text reads fields from the fetched repository example. */}
       {repositoryExample ? (
