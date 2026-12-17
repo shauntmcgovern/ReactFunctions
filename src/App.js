@@ -12,6 +12,10 @@ import Text from "react-text";
 import { DictionaryProvider as BaseProvider } from "@codedazur/react-dictionary";
 // Reuse shared utilities to identify leaders in headlines and strip markup from RSS descriptions.
 import { findMentionedPresidents, getRssSummary } from "./presidentMatcher";
+import {
+  fetchEmojiHeavenExample,
+  fetchNamespaceExample,
+} from "./githubRepository";
 
 // This helper tests an article's combined title/description with a case-insensitive whole-word match.
 const mentionsXi = (item) => /\bxi\b/i.test(`${item.title} ${item.description || ""}`);
@@ -461,21 +465,7 @@ function App() {
     // Fetch the namespace file metadata and latest commit from the local endpoint.
     const fetchNamespaceExample = async () => {
       try {
-        const response = await fetch("/api/github/nineteen-namespace-example", {
-          signal: controller.signal,
-        });
-        // Check the response format before parsing so an HTML proxy error becomes a useful message.
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
-          throw new Error(
-            `GitHub file endpoint returned ${contentType || "non-JSON content"} instead of JSON. In development, restart npm start so src/setupProxy.js is loaded.`
-          );
-        }
-        const result = await response.json();
-        // HTTP errors may still contain JSON, so check response.ok after parsing the error body.
-        if (!response.ok) {
-          throw new Error(result.message || `GitHub file request failed (${response.status})`);
-        }
+        const result = await fetchNamespaceExample(controller.signal);
         // Validate the response shape before saving it; JSX later reads each of these file properties.
         if (
           !result ||
@@ -532,28 +522,7 @@ function App() {
       try {
         // Declare `response` and send an HTTP request to the app's local GitHub-preview route.
         // `await` pauses this async function until fetch returns; it does not freeze the whole page.
-        const response = await fetch("/api/github/emoji-heaven-example", {
-          // Pass the abort signal so cleanup can cancel this request if App is removed.
-          signal: controller.signal,
-        });
-        // Confirm JSON content before parsing to make proxy/configuration errors understandable.
-        // `headers.get(...)` calls a method to read Content-Type; `|| ""` uses an empty string if it is absent.
-        const contentType = response.headers.get("content-type") || "";
-        // `.includes(...)` checks whether the header says JSON; `!` reverses the result for the error case.
-        if (!contentType.includes("application/json")) {
-          // `throw` creates a failure that jumps to `catch`; backticks make a template string with inserted values.
-          throw new Error(
-            `GitHub file endpoint returned ${contentType || "non-JSON content"} instead of JSON. In development, restart npm start so src/setupProxy.js is loaded.`
-          );
-        }
-        // Ask the response object to parse its body as JSON; `await` waits for that parsing to finish.
-        const result = await response.json();
-        // Convert a non-2xx response into the API's message, if it supplied one.
-        // `response.ok` is true for successful HTTP status codes and false for unsuccessful ones.
-        if (!response.ok) {
-          // Prefer the server's message; `||` falls back to a message containing the HTTP status code.
-          throw new Error(result.message || `GitHub file request failed (${response.status})`);
-        }
+        const result = await fetchEmojiHeavenExample(controller.signal);
         // Ensure all preview and trigger fields exist with the expected types before rendering.
         // `if (...)` runs its body when the combined validation expression is true.
         // Each `||` means "or": any invalid/missing field makes the whole condition true.
