@@ -648,7 +648,7 @@ function App() {
             <h2 className="h2 patients-header">
               Websites
               <img
-                src="/Assets/{MicrosoftBabyLogo}.png"
+                src={`${process.env.PUBLIC_URL}/Assets/{MicrosoftBabyLogo}.png`}
                 alt="Search patients"
                 className="patients-search-button"
               />
@@ -806,7 +806,14 @@ function App() {
             than this if this title is displayed could it then do this, if a title is displayed it could display'display'display
 			      a 'something' from my Github repositories as well. Just what titles where displayed which '**REALiiT'::){Y}
             Marco(VERPTICKWILLIAMS:09):-; said his current capability is displaying the RSS FEED and the GITHUB API==PersonWants++'*/}
-            <h2 className="rss-feed-title">CBS News RSS Feed</h2>
+            <div className="rss-feed-heading">
+              <img
+                className="rss-feed-logo"
+                src={`${process.env.PUBLIC_URL}/Assets/CBSNewsLogo.png`}
+                alt="CBS News"
+              />
+              <h2 className="rss-feed-title">CBS RSS Feed News Headlines</h2>
+            </div>
             <a
               className="rss-feed-source"
               href="https://www.cbsnews.com/latest/rss/main"
@@ -876,38 +883,38 @@ function App() {
           <div class="rectangle-containerShaunInformation">
             &nbsp;
             <img
-              src="/Assets/{Github'Github'Profile}.jpg"
+              src={`${process.env.PUBLIC_URL}/Assets/{Github'Github'Profile}.jpg`}
               alt="PatientPicture"
               className="circle-imageShaunInformation"
             />
           <p className="name-textPatientInformation">PersonalInformation</p>
           
           <div>
-          <img src="/Assets/{MicrosoftBabyLogo}.png" alt="DateOfBirthIcon" className="MicrosoftLogo" />
+          <img src={`${process.env.PUBLIC_URL}/Assets/{MicrosoftBabyLogo}.png`} alt="DateOfBirthIcon" className="MicrosoftLogo" />
           <span class ="textShaunInformation">N/A**'
           </span>
           </div>
           
           <div>
-          <img src="/Assets/{MicrosoftBabyLogo}.png" alt="GenderIcon" className="iconPatientInformation" />
+          <img src={`${process.env.PUBLIC_URL}/Assets/{MicrosoftBabyLogo}.png`} alt="GenderIcon" className="iconPatientInformation" />
           <span className="textShaunInformation">N/A**'
           </span>
           </div>
         
           <div>
-          <img src="/Assets/{MicrosoftBabyLogo}.png" alt="PhoneIcon" className="iconPatientInformation" />
+          <img src={`${process.env.PUBLIC_URL}/Assets/{MicrosoftBabyLogo}.png`} alt="PhoneIcon" className="iconPatientInformation" />
           <span className="textShaunInformation">N/A**'
           </span>
           </div>
           
           <div>
-          <img src="/Assets/{MicrosoftBabyLogo}.png" alt="EmergencyPhoneIcon" className="iconPatientInformation" />
+          <img src={`${process.env.PUBLIC_URL}/Assets/{MicrosoftBabyLogo}.png`} alt="EmergencyPhoneIcon" className="iconPatientInformation" />
           <span className="textShaunInformation">N/A**'
           </span>
           </div>
 
           <div>
-          <img src="/Assets/{MicrosoftBabyLogo}.png" alt="InsuranceIcon" className="iconPatientInformation" />
+          <img src={`${process.env.PUBLIC_URL}/Assets/{MicrosoftBabyLogo}.png`} alt="InsuranceIcon" className="iconPatientInformation" />
           <span className="textShaunInformation">N/A**'
           </span>
           </div>
@@ -951,72 +958,124 @@ function App() {
       ) : null}
       {/* The ticker is conditional because its text reads fields from the fetched repository example. */}
       {repositoryExample ? (
-        <footer
-          className="emoji-heaven-ticker"
-          aria-label="EmojiHeaven.js source ticker"
-        >
-          <div
-            ref={emojiHeavenTickerTrackRef}
-            className="emoji-heaven-ticker-track"
-            style={{ "--ticker-duration": `${emojiHeavenTickerDuration}s` }}
-          >
-            <div className="emoji-heaven-ticker-content">
-              <span>
-                {repositoryExample.file.path} —{" "}
-                {rssUsStates.length > 0
-                  ? `${rssUsStates.join(", ")} — `
-                  : ""}
-                Block {emojiHeavenDisplayBlock.number} —{" "}
-                {emojiHeavenDisplayBlock.source}
-              </span>
-            </div>
-            {/* The repeated copy follows the first so the CSS animation can loop without an empty gap. */}
+        <>
+          {rssUsStates.length > 0 ? (
             <div
-              className="emoji-heaven-ticker-content"
-              aria-hidden="true"
+              className={`emoji-heaven-state-label${
+                rssPresidents.length > 0
+                  ? " emoji-heaven-state-label-with-president"
+                  : ""
+              }`}
+              aria-live="polite"
             >
-              <span>
-                {repositoryExample.file.path} —{" "}
-                {rssUsStates.length > 0
-                  ? `${rssUsStates.join(", ")} — `
-                  : ""}
-                Block {emojiHeavenDisplayBlock.number} —{" "}
-                {emojiHeavenDisplayBlock.source}
-              </span>
+              Detected U.S.{" "}
+              {rssUsStates.length === 1 ? "state" : "states"}:{" "}
+              {rssUsStates.join(", ")}
             </div>
-          </div>
-        </footer>
-      ) : null}
-      {/* This second ticker is available only when current-leader matches were found. */}
-      {rssPresidents.length > 0 && repositoryExample ? (
-        <footer
-          className="emoji-heaven-ticker emoji-heaven-president-ticker"
-          aria-label="EmojiHeaven.js current-leader-trigger block ticker"
-        >
-          <div
-            ref={presidentTickerTrackRef}
-            className="emoji-heaven-ticker-track"
-            style={{ "--ticker-duration": `${presidentTickerDuration}s` }}
+          ) : (
+            <div
+              className={`emoji-heaven-random-label${
+                rssPresidents.length > 0
+                  ? " emoji-heaven-random-label-with-president"
+                  : ""
+              }`}
+              aria-live="polite"
+            >
+              Randomly selected Block {emojiHeavenDisplayBlock.number}
+            </div>
+          )}
+          <footer
+            className={`emoji-heaven-ticker${
+              rssPresidents.length > 0
+                ? " emoji-heaven-ticker-with-president"
+                : ""
+            }`}
+            aria-label="EmojiHeaven.js source ticker"
           >
-            <div className="emoji-heaven-ticker-content">
-              <span>
-                {repositoryExample.file.path} — {rssPresidentsLabel} —{" "}
-                {repositoryExample.file.presidentTriggerBlock}
-              </span>
+            <div
+              ref={emojiHeavenTickerTrackRef}
+              className="emoji-heaven-ticker-track"
+              style={{ "--ticker-duration": `${emojiHeavenTickerDuration}s` }}
+            >
+              <div className="emoji-heaven-ticker-content">
+                <span>
+                  {repositoryExample.file.path} —{" "}
+                  {rssUsStates.length > 0
+                    ? `${rssUsStates.join(", ")} — `
+                    : ""}
+                  Block {emojiHeavenDisplayBlock.number} —{" "}
+                  {emojiHeavenDisplayBlock.source}
+                </span>
+              </div>
+              {/* The repeated copy follows the first so the CSS animation can loop without an empty gap. */}
+              <div
+                className="emoji-heaven-ticker-content"
+                aria-hidden="true"
+              >
+                <span>
+                  {repositoryExample.file.path} —{" "}
+                  {rssUsStates.length > 0
+                    ? `${rssUsStates.join(", ")} — `
+                    : ""}
+                  Block {emojiHeavenDisplayBlock.number} —{" "}
+                  {emojiHeavenDisplayBlock.source}
+                </span>
+              </div>
             </div>
-            {/* aria-hidden marks the duplicate as decorative so screen readers read the content once. */}
-            <div className="emoji-heaven-ticker-content" aria-hidden="true">
-              <span>
-                {repositoryExample.file.path} — {rssPresidentsLabel} —{" "}
-                {repositoryExample.file.presidentTriggerBlock}
-              </span>
-            </div>
-          </div>
-        </footer>
+          </footer>
+        </>
       ) : null}
       {/* The bottom RSS ticker is omitted until feed items exist. */}
       {rssItems.length > 0 ? (
         <footer className="rss-ticker" aria-label="Latest CBS News headlines">
+          {rssPresidents.length > 0 && repositoryExample ? (
+            <>
+              <div
+                className="emoji-heaven-president-label"
+                aria-live="polite"
+              >
+                Detected Presidents, Prime Ministers, and Chancellors by country:{" "}
+                {rssPresidentsLabel}
+              </div>
+              <div
+                className="emoji-heaven-ticker emoji-heaven-president-ticker"
+                aria-label="EmojiHeaven.js current-leader-trigger block ticker"
+              >
+                <div
+                  ref={presidentTickerTrackRef}
+                  className="emoji-heaven-ticker-track"
+                  style={{ "--ticker-duration": `${presidentTickerDuration}s` }}
+                >
+                  <div className="emoji-heaven-ticker-content">
+                    <span>
+                      {repositoryExample.file.path} — {rssPresidentsLabel} —{" "}
+                      {repositoryExample.file.presidentTriggerBlock}
+                    </span>
+                  </div>
+                  <div
+                    className="emoji-heaven-ticker-content"
+                    aria-hidden="true"
+                  >
+                    <span>
+                      {repositoryExample.file.path} — {rssPresidentsLabel} —{" "}
+                      {repositoryExample.file.presidentTriggerBlock}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : null}
+          <div
+            className="rss-ticker-heading-label"
+            aria-label="CBS RSS Feed News Headlines"
+          >
+            <img
+              src={`${process.env.PUBLIC_URL}/Assets/CBSNewsLogo.png`}
+              alt=""
+              aria-hidden="true"
+            />
+            <span>CBS RSS Feed News Headlines</span>
+          </div>
           <div
             ref={rssTickerTrackRef}
             key={rssTickerKey}

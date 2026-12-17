@@ -181,6 +181,17 @@ body {
   border-radius: 16px;
   background: #ffffff;
 }
+/* Align the CBS News logo with the RSS headline title. */
+.rss-feed-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rss-feed-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
 /* Keep the RSS heading visually aligned with the rest of the dashboard typography. */
 .rss-feed-title {
   margin: 0;
@@ -198,6 +209,8 @@ body {
   width: 100%;
   overflow: hidden;
   padding: 12px 0;
+  display: flex;
+  flex-direction: column;
   background: #072635;
   color: #ffffff;
 }
@@ -216,10 +229,92 @@ body {
   color: #e7f5f4;
   font: 11px/20px monospace;
 }
+.emoji-heaven-ticker-with-president {
+  bottom: 142px;
+}
 /* Offset the president ticker above the other two bars and give it the highest stacking order. */
 .emoji-heaven-president-ticker {
   bottom: 88px;
   z-index: 1002;
+}
+/* Keep the leader label and ticker in the RSS footer's normal document flow. */
+.rss-ticker .emoji-heaven-president-label {
+  position: static;
+  width: 100%;
+  background: #102a36;
+}
+.rss-ticker .emoji-heaven-president-ticker {
+  position: static;
+  bottom: auto;
+  width: 100%;
+}
+/* Keep the CBS News identity directly above the RSS ticker track and align it to the left. */
+.rss-ticker-heading-label {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 0 16px;
+  color: #ffffff;
+  font: 11px/20px monospace;
+}
+.rss-ticker-heading-label img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+/* Place the U.S. state description directly above the source ticker and align it to the right edge. */
+.emoji-heaven-state-label {
+  position: fixed;
+  z-index: 1003;
+  right: 0;
+  bottom: 80px;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 16px;
+  background: #102a36;
+  color: #e7f5f4;
+  font: 11px/20px monospace;
+  text-align: right;
+}
+.emoji-heaven-state-label-with-president {
+  bottom: 178px;
+}
+/* Display the randomly selected block above the source ticker when no U.S. state was detected. */
+.emoji-heaven-random-label {
+  position: fixed;
+  z-index: 1003;
+  right: 0;
+  bottom: 80px;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 16px;
+  background: #102a36;
+  color: #e7f5f4;
+  font: 11px/20px monospace;
+  text-align: right;
+}
+.emoji-heaven-random-label-with-president {
+  bottom: 178px;
+}
+/* Keep the current-leader description immediately above its ticker and align it to the right edge. */
+.emoji-heaven-president-label {
+  position: fixed;
+  z-index: 1003;
+  right: 0;
+  bottom: 124px;
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 16px;
+  background: #102a36;
+  color: #e7f5f4;
+  font: 11px/20px monospace;
+  text-align: right;
 }
 /* Make ticker children share one long row and animate for the duration supplied by React or the fallback. */
 .emoji-heaven-ticker-track {
