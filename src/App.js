@@ -462,8 +462,8 @@ function App() {
     // This controller belongs only to the namespace file and commit request.
     const controller = new AbortController();
 
-    // Fetch the namespace file metadata and latest commit from the local endpoint.
-    const fetchNamespaceExample = async () => {
+    // Fetch the namespace file metadata and latest commit directly from GitHub.
+    const loadNamespaceExample = async () => {
       try {
         const result = await fetchNamespaceExample(controller.signal);
         // Validate the response shape before saving it; JSX later reads each of these file properties.
@@ -505,7 +505,7 @@ function App() {
     };
 
     // Start the request after mount and return its cancellation callback to React.
-    fetchNamespaceExample();
+    loadNamespaceExample();
     return () => controller.abort();
   }, []);
 
